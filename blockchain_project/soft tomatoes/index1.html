@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardhat</title>
+    <link rel="stylesheet" href="./public/css/style.css"/>
+    <script src="./server.js"></script>
+    <script type="text/javascripts" src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.2.7-rc.0/web3.min.js"></script>
+</head>
+<style>
+*{
+    background-color: #4a5568;
+    color: #a8abb0;
+}
+.custom-container h1 {
+        font-size: 2.5rem;
+        border-radius: 0.25rem;
+        border-color: #e2e8f0;
+    }
+
+    .custom-container div {
+        padding: 0.5rem;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        border-color: #e2e8f0;
+    }
+
+    .custom-container button {
+        padding: 0.75rem;
+        font-size: 1.5rem;
+        width: 50%;
+        color: #dadee4;
+        border-radius: 0.25rem;
+        border-color: #e2e8f0;
+    }
+
+
+    .custom-container button:hover {
+        border-color: #4b8fd7;
+    }
+
+    .custom-container input {
+        padding: 0.75rem;
+        font-size: 1.5rem;
+        width: 50%;
+        color: #dadee4;
+        border-radius: 0.25rem;
+        border-color: #e2e8f0;
+    }
+
+
+    .custom-container input:hover {
+        border-color: #4b8fd7;
+    }
+
+</style>
+
+<body>
+    <h1 class="custom-container">Hardhat</h1>
+    
+    <div class="custom-container">
+        
+        <!--read-->
+        <button onclick="connectToMetamask()">Connect To Metamask</button>
+        <div id="userArea"></div>
+
+        <button onclick="connectContract()">Connect To Contract</button>
+        <div id="contractArea"></div>
+
+        <button onclick="getContractAccount()">Meta Data From Contract</button>
+        <div id="userAccount"></div>
+
+        <button onclick="getBalance()">Change the word From Contract</button>
+        <div id="balaceArea"></div>
+
+        <!--write-->
+        <div>
+            <button onclick="depositContract()">Send ether to the Contract</button>
+            <input type="number" id="depositInput" title="Enter the amount of ether to deposit"/>
+            
+            <button onclick="withdraw()">withdraw ether to any address</button>
+            <input type="text" id="addressInput2" placeholder="Enter the address to withdraw to"/>
+            <input type="text" id="addressInput1" placeholder="Enter your address"/>
+        </div>
+    </div>
+</body>
+
+<script>
+    //1.
+    let account;
+
+    const connectToMetamask = async ()=>{
+        if(window.ethereum !== 'undifined'){
+            const accounts = await ethereum.request({ method: 'eth_requestAccounts'});
+            account = accounts[0];
+        }
+        document.getElementById("userArea").innerHTML = account;
+    }
+    
+    //2.
+    const connectContract = async () =>{
+    const ABI = [
+	{
+		"inputs": [],
+		"name": "deposit",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address payable",
+				"name": "_to",
+				"type": "address"
+			},
+			{
+				"internalType": "uint256",
+				"name": "_amount",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAdrress",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];
+
+    const Address = "0xd9145CCE52D386f254917e481eB44e9943F39138";
+    
+        window.web3 = await web3(window.ethereum);
+        window.contract = await new window.eth.Contract(ABI,Address);
+        document.getElementById("contractArea").innerHTML = 'connected to smart contract';
+    }
+
+    //3.
+    const getContractAccountt = async () =>{
+        const data = await window.contract.methods.getAddess().call();
+        document.getElementById("balanceArea").innerHTML = data
+    }
+
+    //4.
+    const getBalanceApple = async () =>{
+        const data = await window.contract.methods.getBalance().call();
+        document.getElementById("balanceArea").innerHTML = data
+    }
+
+    const depositContract = async () =>{
+        const amount = document.getElementById("amountInput").value;
+        const address = document.getElementById("addressInput").value;
+        await window.contract.methods.withdraw(address,amount).send({from: account})
+    }
+</script>
+
+</html>
